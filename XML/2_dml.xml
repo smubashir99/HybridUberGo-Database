@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UberGo Hybrid Relational-XML Database System
+  File: XML/2_dml.xml | Sample XML Column Data
+  Module: Advanced Databases B9IS125 | CA2
+  Dublin Business School
+
+  This file documents the XML structures used inside
+  the three hybrid XML columns in the database.
+-->
+<UberGoXMLData>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- TABLE: Rider.RiderPreferences (XML Column)         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <RiderPreferences>
+
+    <Sample riderID="1" riderName="Aoife Murphy">
+      <Preferences>
+        <Language>EN</Language>
+        <Notifications>
+          <Email>true</Email>
+          <SMS>true</SMS>
+          <PushNotification>true</PushNotification>
+        </Notifications>
+        <PaymentMethod>Card</PaymentMethod>
+        <AccessibilityNeeds>None</AccessibilityNeeds>
+        <PreferredCategory>UberX</PreferredCategory>
+      </Preferences>
+    </Sample>
+
+    <Sample riderID="3" riderName="Priya Sharma">
+      <Preferences>
+        <Language>EN</Language>
+        <Notifications>
+          <Email>false</Email>
+          <SMS>true</SMS>
+          <PushNotification>true</PushNotification>
+        </Notifications>
+        <PaymentMethod>Card</PaymentMethod>
+        <AccessibilityNeeds>Wheelchair</AccessibilityNeeds>
+        <PreferredCategory>UberXL</PreferredCategory>
+      </Preferences>
+    </Sample>
+
+    <Sample riderID="5" riderName="Fatima Al-Hassan">
+      <Preferences>
+        <Language>AR</Language>
+        <Notifications>
+          <Email>true</Email>
+          <SMS>false</SMS>
+          <PushNotification>true</PushNotification>
+        </Notifications>
+        <PaymentMethod>Card</PaymentMethod>
+        <AccessibilityNeeds>None</AccessibilityNeeds>
+        <PreferredCategory>UberBlack</PreferredCategory>
+      </Preferences>
+    </Sample>
+
+  </RiderPreferences>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- TABLE: Driver.DriverDocuments (XML Column)         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <DriverDocuments>
+
+    <Sample driverID="1" driverName="James Doyle">
+      <Documents>
+        <Licence>
+          <Number>DL-IRL-001234</Number>
+          <Expiry>2028-05-01</Expiry>
+          <Country>Ireland</Country>
+        </Licence>
+        <Insurance>
+          <Provider>AXA Ireland</Provider>
+          <PolicyNo>AX-55001</PolicyNo>
+          <Expiry>2026-12-31</Expiry>
+        </Insurance>
+        <BackgroundCheck>Passed</BackgroundCheck>
+        <PSVLicence>PSV-2024-001</PSVLicence>
+      </Documents>
+    </Sample>
+
+    <Sample driverID="2" driverName="Maria Gonzalez">
+      <Documents>
+        <Licence>
+          <Number>DL-IRL-002345</Number>
+          <Expiry>2027-09-15</Expiry>
+          <Country>Ireland</Country>
+        </Licence>
+        <Insurance>
+          <Provider>Allianz</Provider>
+          <PolicyNo>AL-66002</PolicyNo>
+          <Expiry>2026-11-30</Expiry>
+        </Insurance>
+        <BackgroundCheck>Passed</BackgroundCheck>
+        <PSVLicence>PSV-2024-002</PSVLicence>
+      </Documents>
+    </Sample>
+
+  </DriverDocuments>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- TABLE: Trip.TripNotes (XML Column)                 -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <TripNotes>
+
+    <Sample tripID="2" description="Quiet ride request">
+      <TripInfo>
+        <SurgeMultiplier>1.2</SurgeMultiplier>
+        <SpecialRequest>Quiet ride please</SpecialRequest>
+        <Accessibility>None</Accessibility>
+        <PetFriendly>false</PetFriendly>
+      </TripInfo>
+    </Sample>
+
+    <Sample tripID="3" description="Wheelchair accessibility">
+      <TripInfo>
+        <SurgeMultiplier>1.0</SurgeMultiplier>
+        <SpecialRequest>Wheelchair user</SpecialRequest>
+        <Accessibility>Wheelchair</Accessibility>
+        <PetFriendly>false</PetFriendly>
+      </TripInfo>
+    </Sample>
+
+    <Sample tripID="7" description="Post-match surge pricing">
+      <TripInfo>
+        <SurgeMultiplier>2.0</SurgeMultiplier>
+        <SpecialRequest>Post-match surge</SpecialRequest>
+        <Accessibility>None</Accessibility>
+        <PetFriendly>false</PetFriendly>
+      </TripInfo>
+    </Sample>
+
+    <Sample tripID="8" description="Pet-friendly trip">
+      <TripInfo>
+        <SurgeMultiplier>1.0</SurgeMultiplier>
+        <SpecialRequest>None</SpecialRequest>
+        <Accessibility>None</Accessibility>
+        <PetFriendly>true</PetFriendly>
+      </TripInfo>
+    </Sample>
+
+  </TripNotes>
+
+</UberGoXMLData>

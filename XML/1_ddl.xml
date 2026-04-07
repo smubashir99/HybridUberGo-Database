@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UberGo Hybrid Relational-XML Database System
+  File: XML/1_ddl.xml | DDL Schema Documentation in XML
+  Module: Advanced Databases B9IS125 | CA2
+  Dublin Business School
+-->
+<UberGoSchema database="UberGoDB" normalForm="3NF" xmlHybrid="true">
+
+  <Table name="Rider">
+    <Description>Stores all registered riders on the UberGo platform</Description>
+    <XMLColumn name="RiderPreferences" justification="Rider preferences vary per individual and evolve over time. Storing as XML avoids multiple nullable relational columns."/>
+    <Columns>
+      <Column name="RiderID"          dataType="INT"          constraint="IDENTITY(1,1) PRIMARY KEY"   key="PK"/>
+      <Column name="FirstName"        dataType="VARCHAR(50)"  constraint="NOT NULL"/>
+      <Column name="LastName"         dataType="VARCHAR(50)"  constraint="NOT NULL"/>
+      <Column name="Email"            dataType="VARCHAR(100)" constraint="NOT NULL UNIQUE"/>
+      <Column name="Phone"            dataType="VARCHAR(15)"  constraint="NOT NULL UNIQUE"/>
+      <Column name="DateOfBirth"      dataType="DATE"         constraint="NOT NULL"/>
+      <Column name="RegistrationDate" dataType="DATE"         constraint="NOT NULL DEFAULT GETDATE()"/>
+      <Column name="IsActive"         dataType="BIT"          constraint="NOT NULL DEFAULT 1" note="GDPR flag"/>
+      <Column name="RiderPreferences" dataType="XML"          constraint="NULL" xmlHybrid="true"/>
+    </Columns>
+  </Table>
+
+  <Table name="Driver">
+    <Description>Stores all registered drivers including compliance documents as XML</Description>
+    <XMLColumn name="DriverDocuments" justification="Driver compliance documents differ per country and driver type. XML allows adding new document types without schema changes."/>
+    <Columns>
+      <Column name="DriverID"        dataType="INT"           constraint="IDENTITY(1,1) PRIMARY KEY"   key="PK"/>
+      <Column name="FirstName"       dataType="VARCHAR(50)"   constraint="NOT NULL"/>
+      <Column name="LastName"        dataType="VARCHAR(50)"   constraint="NOT NULL"/>
+      <Column name="Email"           dataType="VARCHAR(100)"  constraint="NOT NULL UNIQUE"/>
+      <Column name="Phone"           dataType="VARCHAR(15)"   constraint="NOT NULL UNIQUE"/>
+      <Column name="LicenceNumber"   dataType="VARCHAR(20)"   constraint="NOT NULL UNIQUE"   businessRule="Rule 1"/>
+      <Column name="Rating"          dataType="DECIMAL(3,2)"  constraint="CHECK(1.00-5.00)"  businessRule="Rule 2"/>
+      <Column name="IsAvailable"     dataType="BIT"           constraint="NOT NULL DEFAULT 1"/>
+      <Column name="DriverDocuments" dataType="XML"           constraint="NULL"              xmlHybrid="true"/>
+    </Columns>
+  </Table>
+
+  <Table name="Vehicle">
+    <Description>Stores vehicles registered by drivers on the platform</Description>
+    <Columns>
+      <Column name="VehicleID"    dataType="INT"          constraint="IDENTITY(1,1) PRIMARY KEY" key="PK"/>
+      <Column name="DriverID"     dataType="INT"          constraint="NOT NULL FK"               key="FK" references="Driver.DriverID"  businessRule="Rule 9"/>
+      <Column name="Make"         dataType="VARCHAR(50)"  constraint="NOT NULL"/>
+      <Column name="Model"        dataType="VARCHAR(50)"  constraint="NOT NULL"/>
+      <Column name="Year"         dataType="INT"          constraint="CHECK(Year > 2000)"/>
+      <Column name="LicencePlate" dataType="VARCHAR(15)"  constraint="NOT NULL UNIQUE"/>
+      <Column name="Category"     dataType="VARCHAR(30)"  constraint="CHECK(UberX/UberXL/UberBlack/UberComfort/UberGreen)"/>
+      <Column name="Colour"       dataType="VARCHAR(20)"  constraint="NULL"/>
+    </Columns>
+  </Table>
+
+  <Table name="Promotion">
+    <Description>Stores discount promotion codes with validity periods</Description>
+    <Columns>
+      <Column name="PromoID"         dataType="INT"          constraint="IDENTITY(1,1) PRIMARY KEY" key="PK"/>
+      <Column name="PromoCode"       dataType="VARCHAR(20)"  constraint="NOT NULL UNIQUE"/>
+      <Column name="DiscountPercent" dataType="DECIMAL(5,2)" constraint="CHECK(0-100)"/>
+      <Column name="ValidFrom"       dataType="DATE"         constraint="NOT NULL"/>
+      <Column name="ValidTo"         dataType="DATE"         constraint="NOT NULL CHECK(ValidTo>=ValidFrom)"/>
+      <Column name="IsActive"        dataType="BIT"          constraint="NOT NULL DEFAULT 1"/>
+    </Columns>
+  </Table>
+
+  <Table name="Trip">
+    <Description>Stores all trip records. Central table linking Rider, Driver, Vehicle.</Description>
+    <XMLColumn name="TripNotes" justification="Trip metadata is optional and highly variable (surge pricing, accessibility, pet-friendly). XML avoids many nullable columns."/>
+    <Columns>
+      <Column name="TripID"          dataType="INT"           constraint="IDENTITY(1,1) PRIMARY KEY" key="PK"/>
+      <Column name="RiderID"         dataType="INT"           constraint="NOT NULL FK"               key="FK" references="Rider.RiderID"/>
+      <Column name="DriverID"        dataType="INT"           constraint="NOT NULL FK"               key="FK" references="Driver.DriverID"/>
+      <Column name="VehicleID"       dataType="INT"           constraint="NOT NULL FK"               key="FK" references="Vehicle.VehicleID"/>
+      <Column name="PickupLocation"  dataType="VARCHAR(255)"  constraint="NOT NULL"/>
+      <Column name="DropoffLocation" dataType="VARCHAR(255)"  constraint="NOT NULL"/>
+      <Column name="TripDate"        dataType="DATETIME"      constraint="NOT NULL DEFAULT GETDATE()"/>
+      <Column name="Distance"        dataType="DECIMAL(8,2)"  constraint="CHECK(Distance > 0)"/>
+      <Column name="Fare"            dataType="DECIMAL(8,2)"  constraint="CHECK(Fare > 0)"          businessRule="Rule 10"/>
+      <Column name="Status"          dataType="VARCHAR(20)"   constraint="CHECK(Scheduled/In-Progress/Completed/Cancelled)" businessRule="Rule 5"/>
+      <Column name="TripNotes"       dataType="XML"           constraint="NULL"                      xmlHybrid="true"/>
+    </Columns>
+  </Table>
+
+  <Table name="Payment">
+    <Description>Stores payment records linked to trips</Description>
+    <Columns>
+      <Column name="PaymentID"     dataType="INT"          constraint="IDENTITY(1,1) PRIMARY KEY" key="PK"/>
+      <Column name="TripID"        dataType="INT"          constraint="NOT NULL FK"               key="FK" references="Trip.TripID" businessRule="Rule 6"/>
+      <Column name="RiderID"       dataType="INT"          constraint="NOT NULL FK"               key="FK" references="Rider.RiderID"/>
+      <Column name="Amount"        dataType="DECIMAL(8,2)" constraint="CHECK(Amount > 0)"/>
+      <Column name="PaymentMethod" dataType="VARCHAR(30)"  constraint="CHECK(Card/Wallet/Cash/Voucher)"/>
+      <Column name="PaymentDate"   dataType="DATETIME"     constraint="NOT NULL DEFAULT GETDATE()"/>
+      <Column name="Status"        dataType="VARCHAR(20)"  constraint="CHECK(Pending/Completed/Refunded)"/>
+    </Columns>
+  </Table>
+
+  <Table name="Rating">
+    <Description>Stores post-trip ratings for both rider and driver</Description>
+    <Columns>
+      <Column name="RatingID"      dataType="INT"  constraint="IDENTITY(1,1) PRIMARY KEY" key="PK"/>
+      <Column name="TripID"        dataType="INT"  constraint="NOT NULL UNIQUE FK"        key="FK" references="Trip.TripID" note="One rating per trip" businessRule="Rule 7"/>
+      <Column name="RiderID"       dataType="INT"  constraint="NOT NULL FK"               key="FK" references="Rider.RiderID"/>
+      <Column name="DriverID"      dataType="INT"  constraint="NOT NULL FK"               key="FK" references="Driver.DriverID"/>
+      <Column name="RiderRating"   dataType="INT"  constraint="CHECK(1-5)"/>
+      <Column name="DriverRating"  dataType="INT"  constraint="CHECK(1-5)"/>
+      <Column name="RiderComment"  dataType="TEXT" constraint="NULL"/>
+      <Column name="DriverComment" dataType="TEXT" constraint="NULL"/>
+      <Column name="RatingDate"    dataType="DATE" constraint="NOT NULL DEFAULT GETDATE()"/>
+    </Columns>
+  </Table>
+
+  <Table name="RiderPromotion">
+    <Description>Junction table: tracks which riders have used which promotions</Description>
+    <Columns>
+      <Column name="RiderPromoID" dataType="INT"  constraint="IDENTITY(1,1) PRIMARY KEY"  key="PK"/>
+      <Column name="RiderID"      dataType="INT"  constraint="NOT NULL FK"                key="FK" references="Rider.RiderID"/>
+      <Column name="PromoID"      dataType="INT"  constraint="NOT NULL FK"                key="FK" references="Promotion.PromoID"/>
+      <Column name="UsedDate"     dataType="DATE" constraint="NULL"/>
+      <Column name="IsUsed"       dataType="BIT"  constraint="NOT NULL DEFAULT 0"/>
+      <UniqueConstraint columns="RiderID, PromoID" businessRule="Rule 8" description="A rider cannot use the same promo code more than once"/>
+    </Columns>
+  </Table>
+
+</UberGoSchema>

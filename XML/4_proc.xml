@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UberGo Hybrid Relational-XML Database System
+  File: XML/4_proc.xml | Stored Procedures Documentation
+  Module: Advanced Databases B9IS125 | CA2
+  Dublin Business School
+-->
+<StoredProcedures database="UberGoDB">
+
+  <Procedure name="sp_GetRiderTrips">
+    <Parameter name="@RiderID" type="INT"/>
+    <Description>Returns all trips for a specific rider ordered by date descending</Description>
+    <XMLFeature>None</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_GetTripDetails">
+    <Parameter name="@TripID" type="INT"/>
+    <Description>Returns full trip details including rider, driver, vehicle, payment and rating</Description>
+    <XMLFeature>None</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_GetHighValueRiders">
+    <Parameter name="@MinSpend" type="DECIMAL(10,2)" default="50.00"/>
+    <Description>Returns riders whose total completed spend exceeds the threshold. Uses fn_GetRiderTotalSpend and fn_GetPaymentPreference.</Description>
+    <XMLFeature>fn_GetPaymentPreference reads XML RiderPreferences</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_GetEmailMarketingRiders">
+    <Parameter name="None"/>
+    <Description>Returns active riders who opted in to email marketing. Queries XML RiderPreferences using .exist()</Description>
+    <XMLFeature>.exist('/Preferences/Notifications/Email[text()="true"]')</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_UpdateEmailNotification">
+    <Parameter name="@RiderID"   type="INT"/>
+    <Parameter name="@EmailPref" type="VARCHAR(5)" values="true or false"/>
+    <Description>Updates the email notification preference inside RiderPreferences XML using .modify()</Description>
+    <XMLFeature>.modify('replace value of ...')</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_GetTripSummaryXML">
+    <Parameter name="@RiderID" type="INT"/>
+    <Description>Returns rider trip history as an XML document using FOR XML PATH and ROOT</Description>
+    <XMLFeature>FOR XML PATH('Trip'), ROOT('RiderTripHistory')</XMLFeature>
+  </Procedure>
+
+  <Procedure name="sp_GDPR_AnonymiseRider">
+    <Parameter name="@RiderID" type="INT"/>
+    <Description>Anonymises rider personal data for GDPR compliance. Sets IsActive=0 and clears RiderPreferences XML. Trip and payment records are preserved.</Description>
+    <XMLFeature>RiderPreferences set to NULL (XML column cleared)</XMLFeature>
+    <GDPRCompliance>Right to Erasure — Data Protection Commission Ireland</GDPRCompliance>
+  </Procedure>
+
+</StoredProcedures>

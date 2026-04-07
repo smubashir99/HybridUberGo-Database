@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UberGo Hybrid Relational-XML Database System
+  File: XML/5_func.xml | User Defined Functions Documentation
+  Module: Advanced Databases B9IS125 | CA2
+  Dublin Business School
+-->
+<UserDefinedFunctions database="UberGoDB">
+
+  <Function name="fn_GetRiderFullName" type="Scalar">
+    <Parameter name="@RiderID" type="INT"/>
+    <Returns>VARCHAR(105)</Returns>
+    <Description>Returns the full name (FirstName + LastName) of a rider. Returns 'Rider Not Found' if ID does not exist.</Description>
+    <XMLFeature>None</XMLFeature>
+    <UsedIn>sp_GetHighValueRiders, Query 1 in 8_test.sql</UsedIn>
+  </Function>
+
+  <Function name="fn_GetRiderTotalSpend" type="Scalar">
+    <Parameter name="@RiderID" type="INT"/>
+    <Returns>DECIMAL(10,2)</Returns>
+    <Description>Returns the total amount spent by a rider across all Completed payments. Returns 0.00 if no payments found.</Description>
+    <XMLFeature>None</XMLFeature>
+    <UsedIn>sp_GetHighValueRiders, Query 1 in 8_test.sql</UsedIn>
+  </Function>
+
+  <Function name="fn_GetPaymentPreference" type="Scalar">
+    <Parameter name="@RiderID" type="INT"/>
+    <Returns>VARCHAR(30)</Returns>
+    <Description>Reads and returns the preferred payment method from the XML RiderPreferences column using XQuery .value(). Returns 'Not Set' if no preference found.</Description>
+    <XMLFeature>.value('(/Preferences/PaymentMethod)[1]', 'VARCHAR(30)')</XMLFeature>
+    <UsedIn>sp_GetHighValueRiders, Query 1 in 8_test.sql</UsedIn>
+  </Function>
+
+</UserDefinedFunctions>

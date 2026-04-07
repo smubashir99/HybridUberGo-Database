@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  UberGo Hybrid Relational-XML Database System
+  File: XML/3_views.xml | Views Documentation
+  Module: Advanced Databases B9IS125 | CA2
+  Dublin Business School
+-->
+<Views database="UberGoDB">
+
+  <View name="RiderTripSummaryView">
+    <Description>Full rider trip history joined with driver and vehicle details</Description>
+    <Tables>Rider, Trip, Driver, Vehicle</Tables>
+    <OutputColumns>RiderID, RiderName, RiderEmail, TripID, TripDate, PickupLocation,
+      DropoffLocation, Distance, Fare, TripStatus, DriverName, DriverRating,
+      Vehicle, VehicleCategory</OutputColumns>
+    <UsedBy>Reporting, Rider dashboard, Admin overview</UsedBy>
+  </View>
+
+  <View name="PaymentSummaryView">
+    <Description>Payment details per rider with associated trip context</Description>
+    <Tables>Payment, Rider, Trip</Tables>
+    <OutputColumns>PaymentID, RiderName, Email, TripID, PickupLocation,
+      DropoffLocation, TripDate, Amount, PaymentMethod, PaymentDate, PaymentStatus</OutputColumns>
+    <UsedBy>Finance reporting, Refund management</UsedBy>
+  </View>
+
+  <View name="DriverPerformanceView">
+    <Description>Driver KPIs including trip count, average rating and total revenue</Description>
+    <Tables>Driver, Trip, Rating</Tables>
+    <OutputColumns>DriverID, DriverName, LicenceNumber, AggregateRating, IsAvailable,
+      TotalTrips, CompletedTrips, AvgRiderRating, TotalRevenue</OutputColumns>
+    <UsedBy>Driver management, Performance reviews, Bonus calculations</UsedBy>
+  </View>
+
+</Views>
