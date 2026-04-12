@@ -1,4 +1,4 @@
--- ============================================================
+﻿-- ============================================================
 --  UberGo Hybrid Relational-XML Database System
 --  File: 4_proc.sql  |  Stored Procedures (8 Total, 4 use XML)
 --  Module: Advanced Databases B9IS125  |  CA2
@@ -277,4 +277,47 @@ EXEC sp_UpdateRiderPaymentMethod @RiderID = 2, @NewMethod = 'Wallet';
 EXEC sp_GetTripSummaryXML        @RiderID = 1;
 EXEC sp_DeleteCancelledTrips     @OlderThanDays = 30;
 EXEC sp_GetDriverPerformance     @MinTrips = 1;
+GO
+
+-- ─────────────────────────────────────────────────────
+-- SP 9: sp_GDPR_AnonymiseRider (INNOVATION)
+-- GDPR Right-to-Erasure — anonymises personal data
+-- Preserves trip and payment records for business
+-- UPDATE + TRY/CATCH + Transaction
+-- ─────────────────────────────────────────────────────
+CREATE OR ALTER PROCEDURE sp_GDPR_AnonymiseRider
+    @RiderID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRANSACTION;
+    BEGIN TRY
+        UPDATE Rider
+        SET
+            FirstName        = 'Anonymised',
+            LastName         = 'User',
+            Email            = 'anonymised' + CAST(@RiderID AS VARCHAR) + '@gdpr.ie',
+            Phone            = '0000000' + RIGHT('000' + CAST(@RiderID AS VARCHAR), 3),
+            DateOfBirth      = '1900-01-01',
+            IsActive         = 0,
+            RiderPreferences = NULL   -- XML column cleared (GDPR)
+        WHERE RiderID = @RiderID;
+        COMMIT TRANSACTION;
+        PRINT 'GDPR Anonymisation complete for RiderID: ' + CAST(@RiderID AS VARCHAR);
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+        PRINT 'Error: ' + ERROR_MESSAGE();
+    END CATCH
+END;
+GO
+
+PRINT '==============================================';
+PRINT ' SP9: sp_GDPR_AnonymiseRider - INNOVATION SP';
+PRINT ' GDPR Right-to-Erasure implemented';
+PRINT '==============================================';
+GO
+
+-- Demo
+EXEC sp_GDPR_AnonymiseRider @RiderID = 8;
 GO
