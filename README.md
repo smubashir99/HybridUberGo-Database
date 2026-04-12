@@ -1,9 +1,25 @@
 # UberGo – Hybrid Relational-XML Database System
 
+**Group Members**
+
+| Name         | Student ID |
+| ------------ | ---------- |
+| Syed Mubashir| 20089221   |
+| Sheikh Hamza | 20094037   |
+
+**Name:** Syed Mubashir Ahmed Hashmi
+
+**Student ID:** 20089221
+
+**Programme:** Masters of Information Systems and Computing
+
 **Module:** Advanced Databases – B9IS125
+
+**Lecturer:** Dr. Jagadeeswaran Thangaraj
+
 **Assessment:** CA2 – Implementation and Demonstration (70%)
+
 **Institution:** Dublin Business School
-**Programme:** MSc in Information Systems with Computing
 
 ---
 
